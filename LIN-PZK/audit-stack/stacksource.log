@@ -1,0 +1,4 @@
+PASS 1419 original Lean sources byte-identical and 1480 proof modules reachable from StackComplete.
+PASS import order, Lake roots, no sorry, admit, axiom, sorryAx or native_decide tokens in any Lean source.
+PASS 22 earlier modules plus 42 stack modules. Stack source lines = 5550.
+PASS stack elaboration order and complete log. Aggregated olean SHA-256 = c779200d0e2f7013c8c28fd0d12569515a1323d8a9a6cd89f9218e3dc1011e73.

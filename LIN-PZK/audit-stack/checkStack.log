@@ -1,0 +1,459 @@
+def PZK.Theorem10_1 : Prop :=
+∃ s', 0 < s' ∧ s' < 1 ∧ PZK.PZKLog s' = PZK.RE ∧ ∀ L ∈ PZK.RE, PZK.Precise s' L
+def LIN91.Theorem9_1 : Prop :=
+∃ s,
+  0 < s ∧
+    s < 1 ∧ LIN91.LIN4Log s = PZK.RE ∧ LIN91.LIN4 s = PZK.RE ∧ LIN91.LIN s = PZK.RE ∧ ∀ L ∈ PZK.RE, LIN91.Precise s L
+def PZK.Precise : ℝ → PZK.Language → Prop :=
+fun s L =>
+  ∃ F V,
+    ∃ (h : ∀ (x : PZK.Word), LinearTest.Game.ArityFour (F x)),
+      ∃ S,
+        PZK.OneFour F ∧
+          PZK.Full F ∧
+            PZK.Clocked V ∧
+              PZK.Recognizes V h S s L ∧
+                (∃ D,
+                    ∀ (x : PZK.Word),
+                      2 ≤ List.length x → ↑(max (V.questions x) ((F x).tape + 2)) ≤ PZK.sharp (List.length x) + D) ∧
+                  ∃ K,
+                    0 < K ∧
+                      ∀ (x : PZK.Word),
+                        2 ≤ List.length x →
+                          ↑(F x).rows ≤ K * PZK.scale (List.length x) ∧ ↑(F x).vars ≤ K * PZK.scale (List.length x)
+def LIN91.Precise : ℝ → PZK.Language → Prop :=
+fun s L =>
+  ∃ F V,
+    PZK.Clocked V ∧
+      PZK.OneFour F ∧
+        PZK.Full F ∧
+          LIN91.Wins F s L ∧
+            (∃ D,
+                ∀ (x : PZK.Word),
+                  2 ≤ List.length x → ↑(max (V.questions x) ((F x).tape + 2)) ≤ PZK.sharp (List.length x) + D) ∧
+              ∃ K,
+                0 < K ∧
+                  ∀ (x : PZK.Word),
+                    2 ≤ List.length x →
+                      ↑(F x).rows ≤ K * PZK.scale (List.length x) ∧ ↑(F x).vars ≤ K * PZK.scale (List.length x)
+structure PZK.CountAccess.Access (F : PZK.Family) : Prop
+number of parameters: 1
+fields:
+  PZK.CountAccess.Access.tape : ∃ f,
+      LinearTest.PolyStack.Computes f ∧ ∀ (x : LinearTest.PolyStack.Word), (f x 0 0).length = (F x).tape
+  PZK.CountAccess.Access.draw : ∃ f,
+      LinearTest.PolyStack.Computes f ∧
+        ∀ (x : LinearTest.PolyStack.Word) (r : ℕ),
+          PZK.stackNumber (f x r 0) = ↑((F x).draw fun i => LinearTest.Flat.bits r ↑i)
+  PZK.CountAccess.Access.arity : ∃ f,
+      LinearTest.PolyStack.Computes f ∧ ∀ (x : PZK.Word) (r : Fin (F x).rows), (f x (↑r) 0).length = (F x).arity r
+  PZK.CountAccess.Access.port : ∃ f,
+      LinearTest.PolyStack.Computes f ∧
+        ∀ (x : PZK.Word) (r : Fin (F x).rows) (i : Fin ((F x).arity r)), PZK.stackNumber (f x ↑r ↑i) = ↑((F x).port r i)
+  PZK.CountAccess.Access.rhs : ∃ f,
+      LinearTest.PolyStack.Computes f ∧ ∀ (x : PZK.Word) (r : Fin (F x).rows), ((f x (↑r) 0).length == 1) = (F x).rhs r
+constructor:
+  PZK.CountAccess.Access.mk {F : PZK.Family}
+    (tape : ∃ f, LinearTest.PolyStack.Computes f ∧ ∀ (x : LinearTest.PolyStack.Word), (f x 0 0).length = (F x).tape)
+    (draw :
+      ∃ f,
+        LinearTest.PolyStack.Computes f ∧
+          ∀ (x : LinearTest.PolyStack.Word) (r : ℕ),
+            PZK.stackNumber (f x r 0) = ↑((F x).draw fun i => LinearTest.Flat.bits r ↑i))
+    (arity :
+      ∃ f, LinearTest.PolyStack.Computes f ∧ ∀ (x : PZK.Word) (r : Fin (F x).rows), (f x (↑r) 0).length = (F x).arity r)
+    (port :
+      ∃ f,
+        LinearTest.PolyStack.Computes f ∧
+          ∀ (x : PZK.Word) (r : Fin (F x).rows) (i : Fin ((F x).arity r)),
+            PZK.stackNumber (f x ↑r ↑i) = ↑((F x).port r i))
+    (rhs :
+      ∃ f,
+        LinearTest.PolyStack.Computes f ∧
+          ∀ (x : PZK.Word) (r : Fin (F x).rows), ((f x (↑r) 0).length == 1) = (F x).rhs r) :
+    PZK.CountAccess.Access F
+def LinearTest.PolyStack.Computes : (LinearTest.PolyStack.Word → ℕ → ℕ → List ℕ) → Prop :=
+fun f => ∃ M C D, ∀ (x : LinearTest.PolyStack.Word) (r j : ℕ), M.run C D x r j = f x r j
+def Fast.Theorem9_1 : Prop :=
+∃ s,
+  0 < s ∧
+    s < 1 ∧
+      PZK.RE = LIN91.Mixed.LIN4Log s ∧
+        LIN91.Mixed.LIN4Log s = LIN91.Mixed.LIN4 s ∧
+          LIN91.Mixed.LIN4 s = LIN91.Mixed.LIN s ∧ ∀ L ∈ PZK.RE, ∃ W, Fast.Details W ∧ LIN91.Wins W.game s L
+def Fast.Theorem10_1 : Prop :=
+∃ s, 0 < s ∧ s < 1 ∧ PZK.Compiled.PZKLog s = PZK.RE ∧ ∀ L ∈ PZK.RE, ∃ W, Fast.Details W ∧ Fast.ExactWin W s L
+structure Fast.Details (V : PZK.Compiled.Program) : Prop
+number of parameters: 1
+fields:
+  Fast.Details.runtime : Fast.Checked V
+  Fast.Details.arity : PZK.OneFour V.game
+  Fast.Details.support : PZK.Full V.game
+  Fast.Details.worstCase : LIN91.Costs V
+  Fast.Details.logQuestions : PZK.Compiled.Logarithmic V
+  Fast.Details.answerBits : Fast.Replies V
+constructor:
+  Fast.Details.mk {V : PZK.Compiled.Program} (runtime : Fast.Checked V) (arity : PZK.OneFour V.game)
+    (support : PZK.Full V.game) (worstCase : LIN91.Costs V) (logQuestions : PZK.Compiled.Logarithmic V)
+    (answerBits : Fast.Replies V) : Fast.Details V
+structure Fast.Checked (V : PZK.Compiled.Program) : Prop
+number of parameters: 1
+fields:
+  Fast.Checked.physical : PZK.Compiled.Uniform V
+  Fast.Checked.primitives : Fast.FieldsPT V.source.family
+  Fast.Checked.publicProgram : Fast.PublicPT V
+  Fast.Checked.clocks : Fast.Clocks V
+  Fast.Checked.reads : Fast.RowCorrect V
+constructor:
+  Fast.Checked.mk {V : PZK.Compiled.Program} (physical : PZK.Compiled.Uniform V)
+    (primitives : Fast.FieldsPT V.source.family) (publicProgram : Fast.PublicPT V) (clocks : Fast.Clocks V)
+    (reads : Fast.RowCorrect V) : Fast.Checked V
+structure Fast.Clocks (V : PZK.Compiled.Program) : Prop
+number of parameters: 1
+fields:
+  Fast.Clocks.coins : Fast.Runs Fast.Physical.wordEnv V.randomness fun x => 0
+  Fast.Clocks.sample : Fast.Runs (Fast.Physical.sampleEnv V)
+      (fun x =>
+        let q := V.sample x.fst x.snd;
+        (q.sent, ↑q.i))
+      fun x => V.randomness x.fst
+  Fast.Clocks.row : Fast.Runs (Fast.Physical.rowEnv V) (fun x => Fast.Physical.data V x.w ↑x.r) fun x => V.aliceBits x.w
+  Fast.Clocks.grade : Fast.Runs (Fast.Physical.gradeEnv V) (fun x => V.grade x.w (↑x.r) (↑x.i) (List.ofFn x.a.snd) x.b)
+      fun x => V.aliceBits x.w + 10
+  Fast.Clocks.simulate : Fast.Runs (Fast.Physical.simEnv V) (fun x => V.simulate x.w (↑x.r) (↑x.u) x.z) fun x =>
+      V.aliceBits x.w + V.bobBits x.w + 3
+constructor:
+  Fast.Clocks.mk {V : PZK.Compiled.Program} (coins : Fast.Runs Fast.Physical.wordEnv V.randomness fun x => 0)
+    (sample :
+      Fast.Runs (Fast.Physical.sampleEnv V)
+        (fun x =>
+          let q := V.sample x.fst x.snd;
+          (q.sent, ↑q.i))
+        fun x => V.randomness x.fst)
+    (row : Fast.Runs (Fast.Physical.rowEnv V) (fun x => Fast.Physical.data V x.w ↑x.r) fun x => V.aliceBits x.w)
+    (grade :
+      Fast.Runs (Fast.Physical.gradeEnv V) (fun x => V.grade x.w (↑x.r) (↑x.i) (List.ofFn x.a.snd) x.b) fun x =>
+        V.aliceBits x.w + 10)
+    (simulate :
+      Fast.Runs (Fast.Physical.simEnv V) (fun x => V.simulate x.w (↑x.r) (↑x.u) x.z) fun x =>
+        V.aliceBits x.w + V.bobBits x.w + 3) :
+    Fast.Clocks V
+def Fast.Runs : (e : Fast.Env) → {A : Type} → (e.X → A) → (e.X → ℕ) → Prop :=
+fun e {A} f width =>
+  ∃ t, Fast.Meter.Billed e f t ∧ ∀ (k : ℕ), Fast.Small e fun x => t x (List.length (e.word x) + width x + k)
+structure LIN91.Costs (V : PZK.Compiled.Program) : Prop
+number of parameters: 1
+fields:
+  LIN91.Costs.length : ∃ D,
+      ∀ (n : ℕ), 2 ≤ n → ↑(max (max (LIN91.qA V n) (LIN91.qB V n)) (LIN91.r V n)) ≤ PZK.sharp n + D
+  LIN91.Costs.size : ∃ K,
+      0 < K ∧ ∀ (n : ℕ), 2 ≤ n → ↑(LIN91.rowCount V n) ≤ K * PZK.scale n ∧ ↑(LIN91.varCount V n) ≤ K * PZK.scale n
+constructor:
+  LIN91.Costs.mk {V : PZK.Compiled.Program}
+    (length : ∃ D, ∀ (n : ℕ), 2 ≤ n → ↑(max (max (LIN91.qA V n) (LIN91.qB V n)) (LIN91.r V n)) ≤ PZK.sharp n + D)
+    (size :
+      ∃ K,
+        0 < K ∧ ∀ (n : ℕ), 2 ≤ n → ↑(LIN91.rowCount V n) ≤ K * PZK.scale n ∧ ↑(LIN91.varCount V n) ≤ K * PZK.scale n) :
+    LIN91.Costs V
+def Fast.ExactWin : PZK.Compiled.Program → ℝ → PZK.Language → Prop :=
+fun V s L =>
+  (∀ (x : PZK.Word),
+      L x →
+        ∃ T,
+          LinearTest.Game.score T = 1 ∧
+            ∀ (r : Fin (V.game x).rows) (u : Fin (V.game x).vars) (a : LinearTest.Game.Answer (V.game x) r) (b : Bool),
+              LinearTest.Game.born T.state (T.alice r) (T.bob u) a b =
+                Finset.univ.expect fun z =>
+                  if V.simulate x (↑((V.namesAt x).row r)) (↑((V.namesAt x).col u)) z = (List.ofFn a, b) then 1
+                  else 0) ∧
+    ∀ (x : PZK.Word), ¬L x → LinearTest.Game.value (V.game x) ≤ s
+def Fast.Replies : PZK.Compiled.Program → Prop :=
+fun V =>
+  ∀ (x : PZK.Word) (r : Fin (V.game x).rows) (u : Fin (V.game x).vars) (c : PZK.Simulation.Coins),
+    let y := V.simulate x (↑((V.namesAt x).row r)) (↑((V.namesAt x).col u)) c;
+    y.1.length = (V.game x).arity r ∧ y.1.length ≤ 4 ∧ [y.2].length = 1
+def Fast.StackTarget : Prop :=
+∃ P, ∀ (c : Nat.Partrec.Code), PZK.CountAccess.Access (P.typed c).family
+Strict.complete : LIN91.Theorem9_1 ∧ PZK.Theorem10_1
+'Strict.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.simultaneous :
+  ∃ s,
+    0 < s ∧
+      s < 1 ∧
+        LIN91.LIN4Log s = PZK.RE ∧
+          LIN91.LIN4 s = PZK.RE ∧
+            LIN91.LIN s = PZK.RE ∧ PZK.PZKLog s = PZK.RE ∧ ∀ L ∈ PZK.RE, LIN91.Precise s L ∧ PZK.Precise s L
+'Strict.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+PZK.theorem_10_1 : PZK.Theorem10_1
+'PZK.theorem_10_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+LIN91.theorem_9_1 : LIN91.Theorem9_1
+'LIN91.theorem_9_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.stackTarget : Fast.StackTarget
+'Fast.stackTarget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.shortTape : PZK.ShortTapeLower
+'Strict.shortTape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.uniform (P : PZK.Input.Index.Parameters) (c : Nat.Partrec.Code) : PZK.Uniform (P.typed c).family
+'Strict.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.access (P : PZK.Input.Index.Parameters) (c : Nat.Partrec.Code) : PZK.CountAccess.Access (P.typed c).family
+'Strict.access' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.programAccess (V : PZK.Compiled.Program) : PZK.CountAccess.Access V.source.family
+'Strict.programAccess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.machines {F : PZK.Family} (h : Strict.FieldsPT F) (ha : ∀ (w : PZK.Word), LinearTest.Game.ArityFour (F w))
+  (hr : ∀ (w : PZK.Word), (F w).rows = 2 ^ (F w).tape) (hs : PZK.Binary.Bounded fun w => (F w).rows) :
+  PZK.CountAccess.Access F
+'Strict.machines' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.Native.fields {V : PZK.Compiled.Program} (h : Strict.Native V) : Strict.FieldsPT V.source.family
+'Strict.Native.fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.nativeAccess (V : PZK.Compiled.Program) : Strict.Native V
+'Strict.nativeAccess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.DeckPT.deck (e : Fast.Env) (c : Nat.Partrec.Code) (H : Type) [Fintype H] (n L : ℕ) {k : e.X → ℕ}
+  {z :
+    (x : e.X) →
+      LinearTest.Parity.Bits
+        (PZK.SparseOp.Deck.extra PZK.Input.Index.Multiply.Generator PZK.Input.Index.Multiply.ListKey +
+          PZK.Input.Index.Multiply.depth (Fast.inp e c x))}
+  (hk : Strict.PT e k) (hz : Strict.PT e fun x => List.ofFn (z x)) :
+  Strict.PT e fun x =>
+    LinearTest.Time.Runtime.pack n L
+      (LinearTest.Time.Encode.translate (Fast.view (Fast.inp e c x) (k x))
+        (PZK.Input.Index.Dummy.deck (Fast.inp e c x) (z x)))
+'Strict.DeckPT.deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.PT.mask (e : Fast.Env) (c : Nat.Partrec.Code) (H : Type) [Fintype H] (p n L : ℕ) {k : e.X → ℕ}
+  (hk : Strict.PT e k) {z : (x : e.X) → PZK.Input.Index.MaskRuntime.Tape (Fast.inp e c x)}
+  (hz : Strict.PT e fun x => List.ofFn (z x)) :
+  Strict.PT e fun x =>
+    LinearTest.Time.Runtime.pack n L
+      (LinearTest.Time.Encode.translate (Fast.view (Fast.inp e c x) (k x))
+        (PZK.Input.Index.masks (Fast.inp e c x) H p (z x)))
+'Strict.PT.mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.PT.whole (e : Fast.Env) (c : Nat.Partrec.Code) {H : Type} [Fintype H]
+  (A : LinearTest.Hon.System 8 0 PZK.Input.Index.Dummy.J H) (p n L : ℕ) {j k : e.X → ℕ} (hj : Strict.PT e j)
+  (hk : Strict.PT e k) :
+  Strict.PT e fun x =>
+    LinearTest.Time.Runtime.pack n L
+      (LinearTest.Time.Encode.translate (Fast.view (Fast.inp e c x) (k x))
+        (PZK.Input.Index.Dummy.whole A p (Fast.inp e c x)
+          (PZK.TapeRecord.coins
+            (PZK.Input.Index.Dummy.fixedTime A +
+                (PZK.SparseOp.Deck.extra PZK.Input.Index.Multiply.Generator PZK.Input.Index.Multiply.ListKey +
+                      PZK.Input.Index.Multiply.depth (Fast.inp e c x) +
+                    (PZK.Input.Index.random (Fast.inp e c x) + PZK.Input.Index.width * 101) +
+                  1) +
+              1)
+            (j x))))
+'Strict.PT.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.PT.program (e : Fast.Env) (c : Nat.Partrec.Code) : Strict.PT e fun x => (Fast.inp e c x).E
+'Strict.PT.program' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.PT.length (e : Fast.Env) (c : Nat.Partrec.Code) : Strict.PT e fun x => (Fast.inp e c x).m
+'Strict.PT.length' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.PT.prefix {e : Fast.Env} {I : Type} [Finite I] (n : e.X → ℕ) {v : (x : e.X) → Fin (n x) → I → ℕ}
+  (hn : Strict.PT e n) (hb : Fast.Small e n)
+  (hw : ∃ a b, ∀ (x : e.X) (i : Fin (n x)) (j : I), (v x i j).size ≤ a * (List.length (e.word x) + 1) ^ b)
+  (h : Strict.PT (Strict.past e n v) fun y => v y.fst y.snd) : Strict.PT e fun x => List.ofFn (v x)
+'Strict.PT.prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.PT.greatest {e : Fast.Env} {n : e.X → ℕ} {p : e.X → ℕ → Prop} [(x : e.X) → DecidablePred (p x)]
+  (h : Strict.PT e n) (b : Fast.Small e n)
+  (k : Strict.PT (Strict.idx e fun x => n x + 1) fun y => decide (p y.fst ↑y.snd)) :
+  Strict.PT e fun x => Nat.findGreatest (p x) (n x)
+'Strict.PT.greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.PT.sumRange {e : Fast.Env} {n : e.X → ℕ} {f : e.X → ℕ → ℕ} (h : Strict.PT e n) (b : Fast.Small e n)
+  (k : Strict.PT (Strict.idx e n) fun y => f y.fst ↑y.snd) : Strict.PT e fun x => ∑ i ∈ Finset.range (n x), f x i
+'Strict.PT.sumRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.Engine.Ready.ptSameRow {A : Type} [Fintype A] {p n L : ℕ} [Fact (Nat.Prime p)] {D : Fast.Engine A p n L}
+  (h : Strict.Engine.Ready D) (e : Fast.Env) {i j : e.X → ℕ} (hi : Strict.PT e i) (hj : Strict.PT e j) :
+  Strict.PT e fun x =>
+    decide (PZK.TapeRecord.rowAt (D.records (e.word x)) (i x) = PZK.TapeRecord.rowAt (D.records (e.word x)) (j x))
+'Strict.Engine.Ready.ptSameRow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict.Engine.Ready.ptSamePort {A : Type} [Fintype A] {p n L : ℕ} [Fact (Nat.Prime p)] {D : Fast.Engine A p n L}
+  (h : Strict.Engine.Ready D) (e : Fast.Env) {i j : e.X → ℕ} (hi : Strict.PT e i) (hj : Strict.PT e j) :
+  Strict.PT e fun x =>
+    decide (PZK.TapeRecord.portAt (D.records (e.word x)) (i x) = PZK.TapeRecord.portAt (D.records (e.word x)) (j x))
+'Strict.Engine.Ready.ptSamePort' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.W.realize {e : Fast.Env} {I : Type} [Finite I] {f : e.X → Bridge.Word} {s : e.X → I → Bridge.Word}
+  (h : Bridge.W e f) (hw : Bridge.Realizes e s e.word)
+  (hi : ∀ (g : e.X → Bridge.Word), e.input g → Bridge.Realizes e s g) : Bridge.Realizes e s f
+'Bridge.W.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.stack {C D : ℕ} {f : PZK.Word → ℕ → ℕ → Bridge.Word}
+  (h : Bridge.W (Bridge.inputs C D) fun x => f x.1 x.2.1 x.2.2) :
+  LinearTest.PolyStack.Computes fun x r j => List.map Bool.toNat (f x r j)
+'Bridge.stack' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.Driver.produce {H : Type} [Finite H] (P : Bridge.Core (Option (Fin 3) ⊕ H)) {u : LinearTest.PolyStack.Input}
+  {m n : ℕ} {z : Bridge.Word}
+  (h :
+    P.Runs n (Sum.elim (Bridge.put [] (Bridge.Driver.initial u m)) (Bridge.empty H))
+      (Sum.elim (Bridge.put z (Bridge.Driver.initial u m)) (Bridge.empty H)))
+  (hb : n + List.length z ≤ m) :
+  (Bridge.Driver.actual P).output ((Bridge.Driver.actual P).execute m u) = List.map Bool.toNat z
+'Bridge.Driver.produce' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.Driver.prepare (C D : ℕ) {f : LinearTest.PolyStack.Input → Bridge.Word} (h : Bridge.W (Bridge.inputs C D) f) :
+  Bridge.Realizes (Bridge.Driver.expanded C D) (Bridge.Driver.bank C D) fun y => f (↑y).1
+'Bridge.Driver.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.W.columns {A C : Type} (p : LinearTest.Time.Program A C) {e : Fast.Env} {n : e.X → ℕ}
+  {f : (x : e.X) → LinearTest.Time.Bus A (n x)} {E : A → Bridge.Word} (he : Function.Injective E) (F : C → Bridge.Word)
+  (h : Bridge.W e fun x => Bridge.Lists.encode E (List.ofFn (f x))) :
+  Bridge.W e fun x => Bridge.Lists.encode F (List.ofFn (p.eval (n x) (f x)))
+'Bridge.W.columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.W.resample {e : Fast.Env} {A : Type} [DecidableEq A] {E : A → Bridge.Word} {xs : e.X → List A} {d : e.X → A}
+  {i : e.X → ℕ} (he : Function.Injective E) (h : Bridge.W e fun x => Bridge.Lists.encode E (xs x))
+  (hd : Bridge.W e fun x => E (d x)) (hi : Bridge.N e i) :
+  Bridge.W e fun x => E (PZK.ResampleList.lookup (xs x) (d x) (i x))
+'Bridge.W.resample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.N.div {e : Fast.Env} {a b : e.X → ℕ} (h : Bridge.N e a) (k : Bridge.N e b) : Bridge.N e fun x => a x / b x
+'Bridge.N.div' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.N.mul {e : Fast.Env} {a b : e.X → ℕ} (h : Bridge.N e a) (k : Bridge.N e b) : Bridge.N e fun x => a x * b x
+'Bridge.N.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.N.pow {e : Fast.Env} {a b : e.X → ℕ} (h : Bridge.N e a) (k : Bridge.N e b) (s : Fast.Small e b) :
+  Bridge.N e fun x => a x ^ b x
+'Bridge.N.pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.Realizes.readPrefix {e : Fast.Env} {I : Type} {s : e.X → I → Bridge.Word} {n : e.X → ℕ} (j : I)
+  (h : Bridge.Realizes e s fun x => Bridge.unary (n x)) (hl : ∀ (x : e.X), n x ≤ List.length (s x j)) :
+  Bridge.Realizes e s fun x => List.take (n x) (s x j)
+'Bridge.Realizes.readPrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.theorem_9_1 : Fast.Theorem9_1
+'Fast.theorem_9_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.theorem_10_1 : Fast.Theorem10_1
+'Fast.theorem_10_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.simultaneous :
+  ∃ s,
+    0 < s ∧
+      s < 1 ∧
+        PZK.RE = LIN91.Mixed.LIN4Log s ∧
+          LIN91.Mixed.LIN4Log s = LIN91.Mixed.LIN4 s ∧
+            LIN91.Mixed.LIN4 s = LIN91.Mixed.LIN s ∧
+              PZK.Compiled.PZKLog s = PZK.RE ∧
+                ∀ L ∈ PZK.RE, ∃ W, Fast.Details W ∧ LIN91.Wins W.game s L ∧ Fast.ExactWin W s L
+'Fast.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.intermediate :
+  ∃ s,
+    0 < s ∧
+      s < 1 ∧
+        ∀ (K : Set PZK.Language),
+          {L | ∃ W, Fast.Details W ∧ Fast.ExactWin W s L} ⊆ K →
+            K ⊆ PZK.EffectiveClass s ∪ LIN91.Mixed.LIN s → K = PZK.RE
+'Fast.intermediate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.class_certificates (s : ℝ) :
+  PZK.Compiled.PZKLog s = PZK.PZKLog s ∪ {L | ∃ W, Fast.Checked W ∧ W.Wins s L ∧ PZK.Compiled.Logarithmic W}
+'Fast.class_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.everyClock (V : PZK.Compiled.Program) : Fast.Clocks V
+'Fast.everyClock' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.rowCorrect (V : PZK.Compiled.Program) : Fast.RowCorrect V
+'Fast.rowCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.sourceAccess (V : PZK.Compiled.Program) : Fast.FieldsPT V.source.family
+'Fast.sourceAccess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.publicAccess (V : PZK.Compiled.Program) : Fast.PublicPT V
+'Fast.publicAccess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.nativeAccess (V : PZK.Compiled.Program) : Fast.Native V
+'Fast.nativeAccess' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.PT.whole (e : Fast.Env) (c : Nat.Partrec.Code) {H : Type} [Fintype H]
+  (A : LinearTest.Hon.System 8 0 PZK.Input.Index.Dummy.J H) (p n L : ℕ) {j k : e.X → ℕ} (hj : Fast.PT e j)
+  (hk : Fast.PT e k) :
+  Fast.PT e fun x =>
+    LinearTest.Time.Runtime.pack n L
+      (LinearTest.Time.Encode.translate (Fast.view (Fast.inp e c x) (k x))
+        (PZK.Input.Index.Dummy.whole A p (Fast.inp e c x)
+          (PZK.TapeRecord.coins
+            (PZK.Input.Index.Dummy.fixedTime A +
+                (PZK.SparseOp.Deck.extra PZK.Input.Index.Multiply.Generator PZK.Input.Index.Multiply.ListKey +
+                      PZK.Input.Index.Multiply.depth (Fast.inp e c x) +
+                    (PZK.Input.Index.random (Fast.inp e c x) + PZK.Input.Index.width * 101) +
+                  1) +
+              1)
+            (j x))))
+'Fast.PT.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.PT.mask (e : Fast.Env) (c : Nat.Partrec.Code) (H : Type) (p n L : ℕ) {k : e.X → ℕ} (hk : Fast.PT e k)
+  {z : (x : e.X) → PZK.Input.Index.MaskRuntime.Tape (Fast.inp e c x)} (hz : Fast.PT e fun x => List.ofFn (z x)) :
+  Fast.PT e fun x =>
+    LinearTest.Time.Runtime.pack n L
+      (LinearTest.Time.Encode.translate (Fast.view (Fast.inp e c x) (k x))
+        (PZK.Input.Index.masks (Fast.inp e c x) H p (z x)))
+'Fast.PT.mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.DeckPT.deck (e : Fast.Env) (c : Nat.Partrec.Code) (H : Type) [Fintype H] (n L : ℕ) {k : e.X → ℕ}
+  {z :
+    (x : e.X) →
+      LinearTest.Parity.Bits
+        (PZK.SparseOp.Deck.extra PZK.Input.Index.Multiply.Generator PZK.Input.Index.Multiply.ListKey +
+          PZK.Input.Index.Multiply.depth (Fast.inp e c x))}
+  (hk : Fast.PT e k) (hz : Fast.PT e fun x => List.ofFn (z x)) :
+  Fast.PT e fun x =>
+    LinearTest.Time.Runtime.pack n L
+      (LinearTest.Time.Encode.translate (Fast.view (Fast.inp e c x) (k x))
+        (PZK.Input.Index.Dummy.deck (Fast.inp e c x) (z x)))
+'Fast.DeckPT.deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.PT.determined {e : Fast.Env} {A : Type} {f : e.X → A} (h : Fast.PT e f) {x y : e.X} (hw : e.word x = e.word y)
+  (hi : ∀ {B : Type} (g : e.X → B), e.input g → g x = g y) : f x = f y
+'Fast.PT.determined' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.Meter.Billed.capped {e : Fast.Env} {A : Type} {f : e.X → A} {t : Fast.Meter.Cost e} (h : Fast.Meter.Billed e f t) :
+  Fast.Meter.Capped e t
+'Fast.Meter.Billed.capped' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.PT.runs {e : Fast.Env} {A : Type} {f : e.X → A} (h : Fast.PT e f) {width : e.X → ℕ} (hw : Fast.Small e width) :
+  Fast.Runs e f width
+'Fast.PT.runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.Runs.determined {e : Fast.Env} {A : Type} {f : e.X → A} {w : e.X → ℕ} (h : Fast.Runs e f w) {x y : e.X}
+  (hw : e.word x = e.word y) (hi : ∀ {B : Type} (g : e.X → B), e.input g → g x = g y) : f x = f y
+'Fast.Runs.determined' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.runs_iff {e : Fast.Env} {A : Type} {f : e.X → A} {w : e.X → ℕ} (hw : Fast.Small e w) :
+  Fast.Runs e f w ↔ Fast.PT e f
+'Fast.runs_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.short_source :
+  ∃ s,
+    0 < s ∧
+      s < 1 ∧
+        ∀ L ∈ PZK.RE,
+          ∃ V,
+            Fast.FieldsPT V.source.family ∧
+              (∀ (x : PZK.Word), LinearTest.Game.ArityFour (V.source.family x)) ∧
+                PZK.ShortTape V.source.family ∧
+                  (∀ (x : PZK.Word), L x → LinearTest.Game.attained (V.source.family x)) ∧
+                    ∀ (x : PZK.Word), ¬L x → LinearTest.Game.value (V.source.family x) ≤ s
+'Fast.short_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fast.stack_only (h : Fast.StackTarget) : LIN91.Theorem9_1 ∧ PZK.Theorem10_1
+'Fast.stack_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+PZK.CountAccess.typed_uniform_iff (P : PZK.Input.Index.Parameters) (c : Nat.Partrec.Code) :
+  PZK.Uniform (P.typed c).family ↔ PZK.CountAccess.Access (P.typed c).family
+'PZK.CountAccess.typed_uniform_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+LIN91.costs (V : PZK.Compiled.Program) : LIN91.Costs V
+'LIN91.costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+LIN91.Mixed.theorem_9_1 : LIN91.Mixed.Theorem9_1
+'LIN91.Mixed.theorem_9_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+LIN91.theorem_9_1_of_10_1 (h : PZK.Theorem10_1) : LIN91.Theorem9_1
+'LIN91.theorem_9_1_of_10_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.theorem_10_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS modules=12 project constants=27132 transitive axioms=#[propext, Quot.sound, Classical.choice]
+15985 reachable declarations in the selected modules, including the root.
+Strict.complete → PZK.theorem_10_1
+Strict.complete → LIN91.theorem_9_1
+Strict.complete → PZK.theorem_10_1 → PZK.theorem_10_1_of_short_tape
+Strict.complete → LIN91.theorem_9_1 → LIN91.theorem_9_1_of_10_1
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.machines
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.Native.fields
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess → Strict.PT.whole → Strict.DeckPT.deck
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess → Strict.PT.whole → Strict.PT.mask
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess → Strict.PT.whole
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess → Strict.PT.whole → Strict.PT.mask → Strict.PT.operandReg → Strict.PT.coordinate → Strict.PT.actual → Strict.PT.program
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess → Strict.PT.tape → Strict.PT.deckLen → Strict.PT.level → Strict.PT.length
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess → Strict.PT.whole → Strict.DeckPT.deck → _private.StrictDeck.0.Strict.DeckPT.output_pt → _private.StrictDeck.0.Strict.DeckPT.paired → _private.StrictDeck.0.Strict.DeckPT.factor_pt → _private.StrictDeck.0.Strict.DeckPT.table_mem → Strict.PT.prefix
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.Native.fields → Strict.sourceFieldsPT → Strict.FieldsPT.of_models → Strict.Ready.compile → Strict.PT.greatest
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess → Strict.PT.whole → Strict.PT.mask → Strict.PT.operandReg → Strict.PT.coordinate → Strict.PT.actual → Strict.PT.symbol → Strict.PT.eval → Strict.PT.sumRange
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.Native.fields → Strict.Native.ready → Strict.Native.sourceSameRow → Strict.Engine.Ready.ptSameRow
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.Native.fields → Strict.Native.ready → Strict.Native.sourceSamePort → Strict.Engine.Ready.ptSamePort
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.machines → Bridge.stack → Bridge.Driver.prepare → Bridge.W.realize
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.machines → Bridge.stack
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.machines → Bridge.stack → Bridge.Driver.produce
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.machines → Bridge.stack → Bridge.Driver.prepare
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.Native.fields → Strict.Native.ready → Strict.Native.sourceSingle → Strict.Engine.Ready.ptSingle → Strict.Engine.Ready.ptAnswers → Strict.PT.columns → Bridge.W.columns
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.Native.fields → Strict.Native.ready → Strict.Native.sourceSingle → Strict.Engine.Ready.ptSingle → Strict.Engine.Ready.ptAnswers → Strict.Engine.Ready.ptFeed → Strict.Engine.Ready.ptFeedAt → Strict.Engine.Ready.ptPacked → Strict.PT.resample → Bridge.W.resample
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess → Strict.PT.whole → Strict.PT.mask → Strict.PT.div → Bridge.N.div
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.Native.fields → Strict.sourceFieldsPT → Strict.FieldsPT.of_models → Strict.PT.mul → Bridge.N.mul
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.nativeAccess → Strict.PT.whole → Strict.PT.mask → Strict.PT.pow → Bridge.N.pow
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → Strict.access → Strict.programAccess → Strict.machines → Bridge.stack → Bridge.Driver.prepare → Bridge.Driver.operands → Bridge.Realizes.readPrefix
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stack_short → Fast.stackTarget_iff → _private.StackBridge.0._proof_106 → PZK.CountAccess.typed_uniform_iff → PZK.CountAccess.typed_uniform
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stack_short
+Strict.complete → PZK.theorem_10_1 → Strict.shortTape → Fast.stackTarget → PZK.Input.Index.Parameters.exists_params
+Strict.complete → LIN91.theorem_9_1 → LIN91.theorem_9_1_of_10_1 → LIN91.of_precise → LIN91.upper
+Strict.complete → PZK.theorem_10_1 → PZK.theorem_10_1_of_short_tape → PZK.of_precise → PZK.upper
+PASS proof dependencies

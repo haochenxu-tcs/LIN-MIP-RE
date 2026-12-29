@@ -1,0 +1,67 @@
+import Lean
+open Lean Elab
+def checkOne (env : Environment) (filename : String) (n : Name) (verbose := true) : IO (Option Environment) := do
+  let ctx := Parser.mkInputContext (← IO.FS.readFile filename) filename
+  let (_, ps, msgs) ← Parser.parseHeader ctx
+  let opts := Elab.async.set {} false
+  let mut env := env.setMainModule n
+  let originalAliases := aliasExtension.getState env
+  let bindings ← IO.FS.lines "alias.txt"
+  for entry in bindings do
+    if let [modName,localName,sourceName] := entry.splitOn " " then
+      if n == modName.toName then
+        env := aliasExtension.modifyState env fun x => addAliasEntry x (localName.toName,sourceName.toName)
+  let exts ← scopedEnvExtensionsRef.get
+  for ext in exts do env := ext.pushScope env
+  let st ← Elab.IO.processCommands ctx ps (Command.mkState env msgs opts)
+  let cs := st.commandState
+  for m in cs.messages.toList do
+    if m.severity == .error || verbose then
+      let msg ← m.toString
+      if msg.trim != "Goals accomplished!" && !msg.trim.isEmpty then IO.println msg
+  if cs.messages.hasErrors then return none
+  let mut e := cs.env
+  for _ in [:cs.scopes.length] do
+    for ext in exts do e := ext.popScope e
+  return some (aliasExtension.setState e originalAliases)
+unsafe def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let mut env ← importModules #[{module := args[0]!.toName}] {} (loadExts := true) (leakEnv := true)
+  let base := args[1]!
+  let mut stack := [env]
+  IO.println "READY"
+  (← IO.getStdout).flush
+  repeat
+    if !(← System.FilePath.pathExists (base ++ ".go")) then
+      IO.sleep 200
+      continue
+    let req ← IO.FS.lines (base ++ ".go")
+    IO.FS.removeFile (base ++ ".go")
+    let mut e := env
+    for cmd in req do
+      if cmd == "quit" then return
+      if cmd == "push" then
+        env := e
+        stack := env :: stack
+        continue
+      if cmd == "pop" then
+        stack := stack.tail
+        env := stack.headD env
+        e := env
+        continue
+      if cmd.startsWith "write " then
+        let name := cmd.drop 6
+        writeModule (e.setMainModule name.toName) s!"lib/{name}.olean"
+        continue
+      let localFile := cmd.endsWith ".lean"
+      let fname := if localFile then cmd else "LIN-PZK/" ++ cmd.replace "." "/" ++ ".lean"
+      let n := if localFile then ((cmd.splitOn "/").getLast!.dropRight 5).toName else cmd.toName
+      IO.println s!"Checking {n}"
+      (← IO.getStdout).flush
+      let some next ← checkOne e fname n localFile | do
+        IO.println s!"FAIL {n}"
+        throw (IO.userError "elaboration failed")
+      e := next
+    IO.println "DONE"
+    (← IO.getStdout).flush

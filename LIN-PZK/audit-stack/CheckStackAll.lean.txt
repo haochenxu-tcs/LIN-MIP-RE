@@ -1,0 +1,225 @@
+import Lean
+import BatchStack
+
+open Lean
+#print PZK.Theorem10_1
+#print LIN91.Theorem9_1
+#print PZK.Precise
+#print LIN91.Precise
+#print PZK.CountAccess.Access
+#print LinearTest.PolyStack.Computes
+#print Fast.Theorem9_1
+#print Fast.Theorem10_1
+#print Fast.Details
+#print Fast.Checked
+#print Fast.Clocks
+#print Fast.Runs
+#print LIN91.Costs
+#print Fast.ExactWin
+#print Fast.Replies
+#print Fast.StackTarget
+#check Strict.complete
+#print axioms Strict.complete
+#check Strict.simultaneous
+#print axioms Strict.simultaneous
+#check PZK.theorem_10_1
+#print axioms PZK.theorem_10_1
+#check LIN91.theorem_9_1
+#print axioms LIN91.theorem_9_1
+#check Fast.stackTarget
+#print axioms Fast.stackTarget
+#check Strict.shortTape
+#print axioms Strict.shortTape
+#check Strict.uniform
+#print axioms Strict.uniform
+#check Strict.access
+#print axioms Strict.access
+#check Strict.programAccess
+#print axioms Strict.programAccess
+#check Strict.machines
+#print axioms Strict.machines
+#check Strict.Native.fields
+#print axioms Strict.Native.fields
+#check Strict.nativeAccess
+#print axioms Strict.nativeAccess
+#check Strict.DeckPT.deck
+#print axioms Strict.DeckPT.deck
+#check Strict.PT.mask
+#print axioms Strict.PT.mask
+#check Strict.PT.whole
+#print axioms Strict.PT.whole
+#check Strict.PT.program
+#print axioms Strict.PT.program
+#check Strict.PT.length
+#print axioms Strict.PT.length
+#check Strict.PT.prefix
+#print axioms Strict.PT.prefix
+#check Strict.PT.greatest
+#print axioms Strict.PT.greatest
+#check Strict.PT.sumRange
+#print axioms Strict.PT.sumRange
+#check Strict.Engine.Ready.ptSameRow
+#print axioms Strict.Engine.Ready.ptSameRow
+#check Strict.Engine.Ready.ptSamePort
+#print axioms Strict.Engine.Ready.ptSamePort
+#check Bridge.W.realize
+#print axioms Bridge.W.realize
+#check Bridge.stack
+#print axioms Bridge.stack
+#check Bridge.Driver.produce
+#print axioms Bridge.Driver.produce
+#check Bridge.Driver.prepare
+#print axioms Bridge.Driver.prepare
+#check Bridge.W.columns
+#print axioms Bridge.W.columns
+#check Bridge.W.resample
+#print axioms Bridge.W.resample
+#check Bridge.N.div
+#print axioms Bridge.N.div
+#check Bridge.N.mul
+#print axioms Bridge.N.mul
+#check Bridge.N.pow
+#print axioms Bridge.N.pow
+#check Bridge.Realizes.readPrefix
+#print axioms Bridge.Realizes.readPrefix
+#check Fast.theorem_9_1
+#print axioms Fast.theorem_9_1
+#check Fast.theorem_10_1
+#print axioms Fast.theorem_10_1
+#check Fast.simultaneous
+#print axioms Fast.simultaneous
+#check Fast.intermediate
+#print axioms Fast.intermediate
+#check Fast.class_certificates
+#print axioms Fast.class_certificates
+#check Fast.everyClock
+#print axioms Fast.everyClock
+#check Fast.rowCorrect
+#print axioms Fast.rowCorrect
+#check Fast.sourceAccess
+#print axioms Fast.sourceAccess
+#check Fast.publicAccess
+#print axioms Fast.publicAccess
+#check Fast.nativeAccess
+#print axioms Fast.nativeAccess
+#check Fast.PT.whole
+#print axioms Fast.PT.whole
+#check Fast.PT.mask
+#print axioms Fast.PT.mask
+#check Fast.DeckPT.deck
+#print axioms Fast.DeckPT.deck
+#check Fast.PT.determined
+#print axioms Fast.PT.determined
+#check Fast.Meter.Billed.capped
+#print axioms Fast.Meter.Billed.capped
+#check Fast.PT.runs
+#print axioms Fast.PT.runs
+#check Fast.Runs.determined
+#print axioms Fast.Runs.determined
+#check Fast.runs_iff
+#print axioms Fast.runs_iff
+#check Fast.short_source
+#print axioms Fast.short_source
+#check Fast.stack_only
+#print axioms Fast.stack_only
+#check PZK.CountAccess.typed_uniform_iff
+#print axioms PZK.CountAccess.typed_uniform_iff
+#check LIN91.costs
+#print axioms LIN91.costs
+#check LIN91.Mixed.theorem_9_1
+#print axioms LIN91.Mixed.theorem_9_1
+#check LIN91.theorem_9_1_of_10_1
+#print axioms LIN91.theorem_9_1_of_10_1
+
+#print axioms PZK.Compiled.theorem_10_1
+private def localModule (m : Name) : Bool := m.toString.startsWith "Batch"
+set_option maxHeartbeats 0 in
+run_cmd do
+  let env ← getEnv
+  let mut roots : Array Name := #[]
+  let mut mods := 0
+  let mut seen : NameSet := {}
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    if localModule mod then
+      mods := mods + 1
+      for c in data.constants do
+        if c.isUnsafe || c.isPartial then continue
+        if let ConstantInfo.axiomInfo _ := c then throwError "unproved constant {c.name}"
+        if seen.contains c.name then continue
+        seen := seen.insert c.name
+        roots := roots.push c.name
+  unless mods == 12 do throwError "Incomplete module coverage {mods}"
+  let (_, st) := ((roots.forM CollectAxioms.collect).run env).run {}
+  for a in st.axioms do
+    unless #[`propext, `Classical.choice, `Quot.sound].contains a do
+      throwError "unexpected dependency {a}"
+  IO.println s!"PASS modules={mods} project constants={roots.size} transitive axioms={st.axioms}"
+
+
+
+set_option maxHeartbeats 0 in
+run_cmd do
+  let env ← getEnv
+  let mut localNames : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if localModule m || (`LinearTest).isPrefixOf m || (`Advance).isPrefixOf m ||
+       (`Recovery).isPrefixOf m || d.constants.any (fun c => (`PZK).isPrefixOf c.name) then
+      for c in d.constants do localNames := localNames.insert c.name
+  let root := `Strict.complete
+  let mut todo := #[root]
+  let mut parent : NameMap Name := {}
+  parent := parent.insert root root
+  let mut j := 0
+  while h : j < todo.size do
+    let n := todo[j]
+    j := j+1
+    let some c := env.find? n | throwError "Declaration missing: {n}"
+    for v in c.getUsedConstantsAsSet do
+      if localNames.contains v && !parent.contains v then
+        parent := parent.insert v n
+        todo := todo.push v
+  IO.println s!"{todo.size} reachable declarations in the selected modules, including the root."
+  for n in [`PZK.theorem_10_1,
+      `LIN91.theorem_9_1,
+      `PZK.theorem_10_1_of_short_tape,
+      `LIN91.theorem_9_1_of_10_1,
+      `Fast.stackTarget,
+      `Strict.shortTape,
+      `Strict.access,
+      `Strict.programAccess,
+      `Strict.machines,
+      `Strict.Native.fields,
+      `Strict.nativeAccess,
+      `Strict.DeckPT.deck,
+      `Strict.PT.mask,
+      `Strict.PT.whole,
+      `Strict.PT.program,
+      `Strict.PT.length,
+      `Strict.PT.prefix,
+      `Strict.PT.greatest,
+      `Strict.PT.sumRange,
+      `Strict.Engine.Ready.ptSameRow,
+      `Strict.Engine.Ready.ptSamePort,
+      `Bridge.W.realize,
+      `Bridge.stack,
+      `Bridge.Driver.produce,
+      `Bridge.Driver.prepare,
+      `Bridge.W.columns,
+      `Bridge.W.resample,
+      `Bridge.N.div,
+      `Bridge.N.mul,
+      `Bridge.N.pow,
+      `Bridge.Realizes.readPrefix,
+      `PZK.CountAccess.typed_uniform,
+      `Fast.stack_short,
+      `PZK.Input.Index.Parameters.exists_params,
+      `LIN91.upper,
+      `PZK.upper] do
+    let mut v := n
+    let mut path := [n]
+    while v != root do
+      let some p := parent.find? v | throwError "No dependency path to {n}"
+      path := p :: path
+      v := p
+    IO.println (String.intercalate " → " (path.map Name.toString))
+  IO.println "PASS proof dependencies"

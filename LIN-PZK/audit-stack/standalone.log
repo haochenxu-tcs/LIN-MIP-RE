@@ -1,0 +1,14 @@
+PZK.theorem_10_1 : PZK.Theorem10_1
+LIN91.theorem_9_1 : LIN91.Theorem9_1
+Strict.simultaneous :
+  ∃ s,
+    0 < s ∧
+      s < 1 ∧
+        LIN91.LIN4Log s = PZK.RE ∧
+          LIN91.LIN4 s = PZK.RE ∧
+            LIN91.LIN s = PZK.RE ∧ PZK.PZKLog s = PZK.RE ∧ ∀ L ∈ PZK.RE, LIN91.Precise s L ∧ PZK.Precise s L
+'Fast.stackTarget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.theorem_10_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LIN91.theorem_9_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Strict.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Strict.complete' depends on axioms: [propext, Classical.choice, Quot.sound]

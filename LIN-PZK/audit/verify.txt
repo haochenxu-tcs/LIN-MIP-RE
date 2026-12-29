@@ -1,0 +1,219 @@
+PZK.Compiled.theorem_10_1 : PZK.Compiled.Theorem10_1
+def PZK.Compiled.Theorem10_1 : Prop :=
+∃ s', 0 < s' ∧ s' < 1 ∧ PZK.Compiled.PZKLog s' = PZK.RE ∧ ∀ L ∈ PZK.RE, PZK.Compiled.Precise s' L
+def PZK.Compiled.PZKLog : ℝ → Set PZK.Language :=
+fun s => PZK.PZKLog s ∪ PZK.Compiled.RegisterClass s
+def PZK.Compiled.RegisterClass : ℝ → Set PZK.Language :=
+fun s => {L | ∃ V, PZK.Compiled.Uniform V ∧ V.Wins s L ∧ PZK.Compiled.Logarithmic V}
+def PZK.Compiled.Precise : ℝ → PZK.Language → Prop :=
+fun s L =>
+  ∃ V,
+    PZK.Compiled.Uniform V ∧
+      PZK.OneFour V.game ∧
+        PZK.Full V.game ∧
+          V.Wins s L ∧
+            (∃ D,
+                ∀ (x : PZK.Word),
+                  2 ≤ List.length x →
+                    ↑(max (max (V.aliceBits x) (V.bobBits x)) (V.randomness x)) ≤ PZK.sharp (List.length x) + D) ∧
+              ∃ K,
+                0 < K ∧
+                  ∀ (x : PZK.Word),
+                    2 ≤ List.length x →
+                      ↑(V.game x).rows ≤ K * PZK.scale (List.length x) ∧
+                        ↑(V.game x).vars ≤ K * PZK.scale (List.length x)
+def PZK.Compiled.Program.Wins : PZK.Compiled.Program → ℝ → PZK.Language → Prop :=
+fun V s L =>
+  (∀ (x : PZK.Word),
+      L x →
+        ∃ T,
+          LinearTest.Game.score T = 1 ∧
+            ∀ (r : Fin (V.game x).rows) (u : Fin (V.game x).vars) (a : LinearTest.Game.Answer (V.game x) r) (b : Bool),
+              LinearTest.Game.born T.state (T.alice r) (T.bob u) a b =
+                Finset.univ.expect fun z =>
+                  if V.simulate x (↑((V.namesAt x).row r)) (↑((V.namesAt x).col u)) z = (List.ofFn a, b) then 1
+                  else 0) ∧
+    ∀ (x : PZK.Word), ¬L x → LinearTest.Game.value (V.game x) ≤ s
+def PZK.Compiled.Program.EveryTape : PZK.Compiled.Program → Prop :=
+fun V =>
+  ∃ C D,
+    ∀ (x : PZK.Word),
+      (∀ (t : LinearTest.Parity.Bits (V.randomness x)), V.verifierTime x t ≤ C * (List.length x + 1) ^ D) ∧
+        ∀ r < 2 ^ V.aliceBits x, V.simulatorTime x r ≤ C * (List.length x + 1) ^ D
+PZK.Compiled.Program.oneRound (V : PZK.Compiled.Program) : V.OneRound
+PZK.Compiled.sharp_lower : ∃ s, 0 < s ∧ s < 1 ∧ ∀ L ∈ PZK.RE, PZK.Compiled.Precise s L
+PZK.Compiled.every_model :
+  ∃ s,
+    0 < s ∧
+      s < 1 ∧
+        (∀ L ∈ PZK.RE, PZK.Compiled.Precise s L) ∧
+          ∀ (K : Set PZK.Language),
+            {L | PZK.Compiled.Precise s L} ⊆ K → K ⊆ PZK.EffectiveClass s ∪ PZK.Compiled.RegisterClass s → K = PZK.RE
+PZK.Input.Index.Dummy.quantum_gap :
+  ∃ p,
+    ∃ (x : Fact (Nat.Prime p)),
+      ∃ R C s,
+        0 < s ∧
+          s < 1 ∧
+            (∀ (w : PZK.Input.Instance),
+                PZK.Input.Halt w.E → LinearTest.Game.attained ((PZK.Input.Index.Dummy.block p R C).suite.parity p w)) ∧
+              ∀ (w : PZK.Input.Instance),
+                ¬PZK.Input.Halt w.E → LinearTest.Game.value ((PZK.Input.Index.Dummy.block p R C).suite.parity p w) ≤ s
+PZK.Compiled.all_codes (P : PZK.Input.Index.Parameters) :
+  ∃ s, 0 < s ∧ s < 1 ∧ ∀ (c : Nat.Partrec.Code), { params := P, code := c }.Wins s (PZK.Input.Index.acceptsCode c)
+PZK.Stream.linear_equality : ∃ s, 0 < s ∧ s < 1 ∧ PZK.Stream.LinearPZK s = PZK.RE
+PZK.effective_upper {s : ℝ} (hs : s < 1) : PZK.EffectiveClass s ⊆ PZK.RE
+PZK.upper {s : ℝ} (hs : s < 1) : PZK.PZKLog s ⊆ PZK.RE
+PZK.finite_game :
+  ∃ C T,
+    1 ≤ C ∧
+      ∀ (G : LinearTest.Game.LCS) (h : LinearTest.Game.ArityFour G),
+        PZK.Output G (PZK.Blocks.game G h) (PZK.Blocks.pin G) C ∧
+          ∃ S d, PZK.Compiled T G h S ∧ Nonempty (PZK.PublicNames S (PZK.Blocks.game G h) d)
+def PZK.Output : LinearTest.Game.LCS → (U : LinearTest.Game.LCS) → Fin U.vars → ℝ → Prop :=
+fun G U z C =>
+  (LinearTest.Game.attained G → ∃ T, LinearTest.Game.score T = 1 ∧ PZK.Exact T (PZK.rule U z)) ∧
+    1 - LinearTest.Game.value G ≤ C * (1 - LinearTest.Game.value U) ∧
+      Function.Surjective U.draw ∧
+        (∀ (u : Fin U.vars), ∃ r i, U.port r i = u) ∧
+          (∀ (r : Fin U.rows), U.arity r = 1 ∨ U.arity r = 4) ∧
+            U.rows ≤ 210 * PZK.supp G + 1 ∧
+              U.vars ≤ 230 * PZK.supp G + 1 ∧
+                U.tape + 2 ≤ G.tape + 10 ∧
+                  ∀ (r : Fin U.rows),
+                    ∃ pickPort,
+                      ∀ (f : Fin (U.arity r) → ℝ),
+                        (Finset.univ.expect fun b => f (pickPort b)) = Finset.univ.expect fun i => f i
+PZK.physical_simulation {F : PZK.Family} (u : PZK.Uniform F) (h : ∀ (x : PZK.Word), LinearTest.Game.ArityFour (F x))
+  (hs : PZK.Sharp F) :
+  let U := PZK.transform F h;
+  ∃ I P C D,
+    P.Correct I.sampler ∧
+      (∀ (x : PZK.Word), P.time x ≤ C * (List.length x + 1) ^ D) ∧
+        ∀ (x : PZK.Word),
+          LinearTest.Game.attained (F x) →
+            ∃ T,
+              LinearTest.Game.score T = 1 ∧
+                ∀ (r : Fin (U x).rows) (v : Fin (U x).vars) (a : LinearTest.Game.Answer (U x) r) (b : Bool),
+                  LinearTest.Game.born T.state (T.alice r) (T.bob v) a b =
+                    Finset.univ.expect fun c =>
+                      if P.simulate x (↑((I.public x).row r)) (↑((I.public x).col v)) c = (List.ofFn a, b) then 1 else 0
+'PZK.Compiled.theorem_10_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.sharp_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.every_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.Program.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.Program.interface' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.Program.clocked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.Program.comparison_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.Program.everyTape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.Program.oneRound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.Program.Round.law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Compiled.all_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.Dummy.quantum_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.Dummy.of_readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.Dummy.soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.Parameters.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.Parameters.exists_params' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.Parameters.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.Parameters.threshold_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.SparseOp.Deck.read_matrices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.binary_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.MaskRuntime.run_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.Budget.deckRun_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.TestResample.sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.TapeRecord.Public.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.TapeRecord.total_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearTest.Language.theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Stream.linear_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Stream.sampler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Stream.program_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Stream.promote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Stream.simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.GameConstruction.conclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Experiment.characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Index.roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Transducer.language_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Work.query_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.Tables.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.binding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Input.enumerable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Message.distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Message.primeDistance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.AddressGroup.lemma_2_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Carry.from_probes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.ResampleGame.lemma_9_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.ResampleGame.run_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.SparseOp.lemma_6_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.SparseOp.Deck.extraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.IndexedTape.Plan.fair_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.theorem_10_1_of_short_tape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.public_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.on_names' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.ShortTape.output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.effective_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Theorem10_1.intermediate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.finite_game' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.active_game' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.resampled_game' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.lemma_10_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Blocks.recover_strategy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Blocks.loss_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.theorem_10_1_of_sparse_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Universal.of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.physical_simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Binary.indexed_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Binary.Program.ask_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Binary.Program.grade_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PZK.Binary.Program.simulate_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS modules=1416 project constants=25660 transitive axioms=#[propext, Quot.sound, Classical.choice]
+Excluded 15633 unsafe or partial implementations. No logical declaration depends on them.
+Base contains 4271 external modules and no local modules.
+Replaying 25660 declarations from 1416 local modules.
+Replayed 100 modules and 2971 declarations.
+Replayed 200 modules and 6232 declarations.
+Replayed 300 modules and 8754 declarations.
+Replayed 400 modules and 10479 declarations.
+Replayed 500 modules and 13353 declarations.
+Replayed 600 modules and 15388 declarations.
+Replayed 700 modules and 16991 declarations.
+Replayed 800 modules and 18879 declarations.
+Replayed 900 modules and 19939 declarations.
+Replayed 1000 modules and 20852 declarations.
+Replayed 1100 modules and 21584 declarations.
+Replayed 1200 modules and 22591 declarations.
+Replayed 1300 modules and 23388 declarations.
+Replayed 1400 modules and 25326 declarations.
+PASS Lean.Environment.replay
+15294 reachable declarations in the selected modules, including the root.
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower
+PZK.Compiled.theorem_10_1 → PZK.Compiled.upper → PZK.upper
+PZK.Compiled.theorem_10_1 → PZK.Compiled.upper → PZK.Compiled.register_upper
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Input.Index.languages
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Input.Index.Parameters.exists_params
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Source.yes → PZK.Input.Index.Parameters.yes → PZK.Input.Index.Dummy.perfect
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Dummy.via_joint → PZK.Input.Index.Dummy.of_readout
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Dummy.via_joint → PZK.Input.Index.Dummy.of_readout → PZK.Input.Index.Dummy.halt_along → PZK.Input.Index.finite_halt → PZK.Input.Index.recover → PZK.Input.Experiment.sound
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Source.yes → PZK.lemma_10_5
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Source.no → PZK.Input.Index.Source.loss → PZK.Blocks.recover_strategy
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.TapeRecord.Public.exact
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.oneRound → PZK.Compiled.Program.Round.correct → PZK.Compiled.Program.Round.law
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.oneRound → PZK.Compiled.Program.Round.correct → PZK.Compiled.Program.Round.grade
+PZK.Compiled.theorem_10_1 → PZK.Compiled.precise_in_register → PZK.Compiled.Program.log_questions → PZK.Compiled.Program.lengths
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.unit_bound → PZK.Input.Index.Parameters.total
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.unit_bound → PZK.Input.Index.Parameters.total → PZK.Input.Index.Parameters.both_bounded → PZK.Input.Index.Parameters.src_bounded → PZK.Input.Index.MaskRuntime.run_le
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.unit_bound → PZK.Input.Index.Parameters.total → PZK.Input.Index.Parameters.both_bounded → PZK.Input.Index.Parameters.src_bounded → PZK.Input.Index.Budget.deckRun_le
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Dummy.via_residuals → PZK.Input.Index.Dummy.joint_limit → PZK.Input.Index.Dummy.read_points → PZK.SparseOp.Deck.read_matrices
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Suite.matrices → PZK.TestResample.sequence
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Dummy.via_joint → PZK.Input.Index.Dummy.colors
+PZK.Compiled.theorem_10_1 → PZK.Compiled.precise_in_register → PZK.Compiled.Program.Wins → PZK.Compiled.Program.row → PZK.Input.Index.Parameters.record → PZK.Input.Index.Parameters.choose_eq → PZK.Input.Index.Parameters.src_eq
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.unit_bound → PZK.Input.Index.Parameters.total → PZK.Input.Index.Parameters.both_bounded → PZK.Input.Index.Parameters.src_bounded → PZK.Input.Index.Budget.deckRun_le → PZK.Input.Index.Budget.addressRun_le → PZK.Input.Work.query_spec
+PZK.Compiled.theorem_10_1 → PZK.Compiled.precise_in_register → PZK.Compiled.Program.Wins → PZK.Compiled.Program.row → PZK.Input.Index.Parameters.record → PZK.Input.Index.Parameters.choose_eq
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.verifier_time
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.simulator_time
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.oneRound → PZK.Compiled.Program.Round.correct → PZK.Compiled.Program.Round.start_port
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.table_bound → PZK.TapeRecord.total_poly
+PASS proof dependencies

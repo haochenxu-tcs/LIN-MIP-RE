@@ -1,0 +1,50 @@
+import Lean
+import Lean.Util.CollectAxioms
+open Lean Elab
+def one (env : Environment) (n : Name) : IO (Option Environment) := do
+  let filename := n.toString.replace "." "/" ++ ".lean"
+  let ctx := Parser.mkInputContext (← IO.FS.readFile filename) filename
+  let (_, ps, msgs) ← Parser.parseHeader ctx
+  let opts := Elab.async.set {} false
+  let mut env := env.setMainModule n
+  let exts ← scopedEnvExtensionsRef.get
+  for ext in exts do
+    env := ext.pushScope env
+  let st ← Elab.IO.processCommands ctx ps (Command.mkState env msgs opts)
+  let cs := st.commandState
+  if cs.messages.hasErrors then
+    for m in cs.messages.toList do
+      if m.severity == .error then IO.println (← m.toString)
+    return none
+  let mut e := cs.env
+  for _ in [:cs.scopes.length] do
+    for ext in exts do
+      e := ext.popScope e
+  return some e
+
+unsafe def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  let offset := (args[0]?.getD "0").toNat!
+  let limit := (args[1]?.getD "1416").toNat!
+  let names ← IO.FS.lines "../batch.txt"
+  let ext ← IO.FS.lines "../ext.txt"
+  let imps := if offset > 0 then #[{ module := s!"Batch{offset}".toName : Import }] else
+    ext.map fun m => {module := m.toName : Import}
+  let t ← IO.monoMsNow
+  IO.println s!"Starting at {offset}, importing {imps.size} roots"
+  (← IO.getStdout).flush
+  enableInitializersExecution
+  let mut env ← importModules imps {} (loadExts := true) (leakEnv := true)
+  IO.println s!"Imports in {(← IO.monoMsNow) - t}ms"
+  for i in [offset:limit] do
+    let n := names[i]!.toName
+    IO.println s!"{i+1} {n} at {(← IO.monoMsNow) - t}ms"
+    (← IO.getStdout).flush
+    let some next ← one env n | do
+      IO.println s!"ERROR {i+1} {n}"
+      if i > offset then writeModule (env.setMainModule s!"Batch{i}".toName) s!"../lib/Batch{i}.olean"
+      throw (IO.userError s!"Stopped after {i}")
+    env := next
+    if (i+1)%100 == 0 || i+1 == limit then
+      writeModule (env.setMainModule s!"Batch{i+1}".toName) s!"../lib/Batch{i+1}.olean"
+  IO.println s!"Finished at {limit}"

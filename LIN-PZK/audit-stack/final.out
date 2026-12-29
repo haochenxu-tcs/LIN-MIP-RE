@@ -1,0 +1,23 @@
+READY
+Checking PTCore
+Checking PTTime
+Checking PTInputs
+Checking PTArith
+Checking PTResidue
+Checking PTAddress
+Checking PTView
+Checking PTDeck
+Checking PTMask
+Checking PTMix
+Checking PTConvert
+Checking PTRaw
+Checking LastSyntax
+Checking LastMile
+Checking PTLast
+Checking PTPublic
+Checking PTClock
+Checking Theorem9_1
+Checking Quantitative
+Checking Complete
+Checking CountAccess
+Checking StackBridge

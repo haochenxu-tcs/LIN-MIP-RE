@@ -1,0 +1,31 @@
+15294 reachable declarations in the selected modules, including the root.
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower
+PZK.Compiled.theorem_10_1 → PZK.Compiled.upper → PZK.upper
+PZK.Compiled.theorem_10_1 → PZK.Compiled.upper → PZK.Compiled.register_upper
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Input.Index.languages
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Input.Index.Parameters.exists_params
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Source.yes → PZK.Input.Index.Parameters.yes → PZK.Input.Index.Dummy.perfect
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Dummy.via_joint → PZK.Input.Index.Dummy.of_readout
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Dummy.via_joint → PZK.Input.Index.Dummy.of_readout → PZK.Input.Index.Dummy.halt_along → PZK.Input.Index.finite_halt → PZK.Input.Index.recover → PZK.Input.Experiment.sound
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Source.yes → PZK.lemma_10_5
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Source.no → PZK.Input.Index.Source.loss → PZK.Blocks.recover_strategy
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.TapeRecord.Public.exact
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.oneRound → PZK.Compiled.Program.Round.correct → PZK.Compiled.Program.Round.law
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.oneRound → PZK.Compiled.Program.Round.correct → PZK.Compiled.Program.Round.grade
+PZK.Compiled.theorem_10_1 → PZK.Compiled.precise_in_register → PZK.Compiled.Program.log_questions → PZK.Compiled.Program.lengths
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.unit_bound → PZK.Input.Index.Parameters.total
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.unit_bound → PZK.Input.Index.Parameters.total → PZK.Input.Index.Parameters.both_bounded → PZK.Input.Index.Parameters.src_bounded → PZK.Input.Index.MaskRuntime.run_le
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.unit_bound → PZK.Input.Index.Parameters.total → PZK.Input.Index.Parameters.both_bounded → PZK.Input.Index.Parameters.src_bounded → PZK.Input.Index.Budget.deckRun_le
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Dummy.via_residuals → PZK.Input.Index.Dummy.joint_limit → PZK.Input.Index.Dummy.read_points → PZK.SparseOp.Deck.read_matrices
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Suite.matrices → PZK.TestResample.sequence
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.all_codes → PZK.Input.Index.Parameters.threshold_all → PZK.Input.Index.Parameters.gap → PZK.Input.Index.Dummy.soundness → PZK.Input.Index.Dummy.via_joint → PZK.Input.Index.Dummy.colors
+PZK.Compiled.theorem_10_1 → PZK.Compiled.precise_in_register → PZK.Compiled.Program.Wins → PZK.Compiled.Program.row → PZK.Input.Index.Parameters.record → PZK.Input.Index.Parameters.choose_eq → PZK.Input.Index.Parameters.src_eq
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.unit_bound → PZK.Input.Index.Parameters.total → PZK.Input.Index.Parameters.both_bounded → PZK.Input.Index.Parameters.src_bounded → PZK.Input.Index.Budget.deckRun_le → PZK.Input.Index.Budget.addressRun_le → PZK.Input.Work.query_spec
+PZK.Compiled.theorem_10_1 → PZK.Compiled.precise_in_register → PZK.Compiled.Program.Wins → PZK.Compiled.Program.row → PZK.Input.Index.Parameters.record → PZK.Input.Index.Parameters.choose_eq
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.verifier_time
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.simulator_time
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.oneRound → PZK.Compiled.Program.Round.correct → PZK.Compiled.Program.Round.start_port
+PZK.Compiled.theorem_10_1 → PZK.Compiled.sharp_lower → PZK.Compiled.precise_of_wins → PZK.Compiled.Program.uniform → PZK.Compiled.Program.everyTape → PZK.Compiled.Program.polynomial → PZK.Compiled.Program.table_bound → PZK.TapeRecord.total_poly
+PASS proof dependencies

@@ -1,0 +1,4 @@
+PASS 1428 SHA-256 hashes, 1419 Lean files, 1416 proof modules, 181 external imports
+PASS Theorem10_1 closure 1352, PZK closure 1416, order and accepted log coverage
+PASS source token scan: no sorry, admit, axiom, sorryAx, native_decide
+Temporary aliases: 18 in 17 files

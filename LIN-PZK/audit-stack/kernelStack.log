@@ -1,0 +1,16 @@
+Excluded 15639 unsafe or partial implementations. No logical declaration depends on them.
+Base contains 4271 external modules and no local modules.
+Replaying 27132 declarations from 12 local modules.
+Replayed 1 modules and 6144 declarations.
+Replayed 2 modules and 8039 declarations.
+Replayed 3 modules and 9955 declarations.
+Replayed 4 modules and 11662 declarations.
+Replayed 5 modules and 19597 declarations.
+Replayed 6 modules and 21192 declarations.
+Replayed 7 modules and 22786 declarations.
+Replayed 8 modules and 23465 declarations.
+Replayed 9 modules and 24506 declarations.
+Replayed 10 modules and 24768 declarations.
+Replayed 11 modules and 26136 declarations.
+Replayed 12 modules and 27132 declarations.
+PASS kernel replay with per-declaration cache reset
